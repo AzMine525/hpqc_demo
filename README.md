@@ -1,5 +1,7 @@
 # HPQC two-way chat demo
 
+Demo monitoring chat tersedia melalui `--trace` pada endpoint dan `monitor.py` pada terminal tersendiri. [Panduan tiga terminal Debian dan Ubuntu](docs/monitoring_demo.md)
+
 **Stage 09** menyediakan `python -B -m protocol.resilience_cli` untuk pengiriman dengan heartbeat, reconnect, dan inbox yang mengenali kiriman ulang setelah sesi berganti. [Panduan dua terminal, metrik recovery dan rollback tc netem](docs/resilience.md)
 
 **Stage 08** menyediakan `python -B -m benchmark.run_experiment` untuk mengukur empat suite v2. Runner mengekspor pengukuran kriptografi lokal dan TCP loopback, ringkasan statistik, serta manifest reproduksi. [Cara menjalankan dan membaca dataset](docs/benchmark.md)
@@ -61,7 +63,7 @@ read -r -p 'IPv4 Debian pada PQC-LAB: ' DEBIAN_IP
 ./.venv/bin/python -B client.py --host "$DEBIAN_IP" --port 5050
 ```
 
-`server.py` dan `client.py` menerima opsi yang sama dengan `chat.py server` dan `chat.py client`. Bandingkan fingerprint SHA-256 di konsol tepercaya, lalu kirim dua pesan berbeda dari tiap terminal. Periksa teks di terminal penerima. Ketik `/quit` untuk keluar. Jika peer masih menunggu input, ketik `/quit` di sana juga. Untuk sesi berikutnya, jalankan kembali server.
+`server.py` dan `client.py` menerima opsi yang sama dengan `chat.py server` dan `chat.py client`. Kirim dua pesan berbeda dari tiap terminal dan periksa teks di terminal penerima. Ketik `/quit` untuk keluar. Jika peer masih menunggu input, ketik `/quit` di sana juga. Untuk sesi berikutnya, jalankan kembali server.
 
 ## Smoke test dan regresi
 
@@ -85,4 +87,4 @@ export HPQC_BASELINE_ZIP=../hpqc_demo_baselines/prototype-original-20261126.zip
 
 Untuk prosedur capture yang telah disiapkan bagi prototipe asli, lihat [panduan Stage 01](docs/testing_guide.md). Untuk hash sumber dan prosedur pemulihan arsip, lihat [log pengembangan](PROGRESS.md).
 
-Gunakan hanya di lab penelitian. Fingerprint ditampilkan untuk pemeriksaan manual dan aplikasi melanjutkan handshake otomatis. Indikator `[Terkirim]` menunjukkan pengiriman frame lokal. Angka handshake dan AES adalah durasi lokal yang dicetak per operasi.
+Gunakan hanya di lab penelitian. Indikator `[Terkirim]` menunjukkan pengiriman frame lokal. Fingerprint dan durasi operasi lokal tersedia di monitor saat tracing aktif.

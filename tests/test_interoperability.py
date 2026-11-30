@@ -22,11 +22,12 @@ TIMEOUT = 10
 class Endpoint:
     """Drive the real CLI over pipes and wait for its receive output."""
 
-    def __init__(self, *command, port):
+    def __init__(self, *command, port, chat_options=True):
         self.lines = Queue()
         self.output = []
         self.process = subprocess.Popen(
-            [sys.executable, "-B", "-u", *map(str, command), "--host", "127.0.0.1", "--port", str(port)],
+            [sys.executable, "-B", "-u", *map(str, command),
+             *(["--host", "127.0.0.1"] if chat_options else []), "--port", str(port)],
             cwd=ROOT,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
@@ -80,12 +81,7 @@ class InteroperabilityTests(unittest.TestCase):
         client = Endpoint(*client_command, port=port)
         self.addCleanup(client.close)
 
-        server_fingerprint = server.wait_for("SHA256 fingerprint public key server:").split()[-1]
-        client_fingerprint = client.wait_for("SHA256 fingerprint public key diterima:").split()[-1]
-        self.assertRegex(server_fingerprint, r"^[0-9a-f]{64}$")
-        self.assertEqual(server_fingerprint, client_fingerprint)
         for endpoint in (server, client):
-            endpoint.wait_for("ML-KEM handshake awal selesai")
             endpoint.wait_for("Ketik pesan lalu Enter.")
 
         for sender, receiver, message in (
