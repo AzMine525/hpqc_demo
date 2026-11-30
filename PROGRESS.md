@@ -1,5 +1,17 @@
 # Log pengembangan dan verifikasi HPQC
 
+## 30 November 2026 — Monitoring demo chat interaktif
+
+**Penerimaan demo antar-VM PARTIAL.** Source lokal siap. Baseline branch `stage9` bersih pada `e7da3e0571df19f8b81e7dc0cf422e3182156844`. Verifikasi berikut memakai working tree perubahan monitoring, tanpa commit. Host `LAPTOP-MNMLL0ST`, CPython 3.11.9 (`%LOCALAPPDATA%/Python/pythoncore-3.11-64/python.exe`), pqcrypto 1.0.0, cryptography 49.0.0, psutil 7.2.2, Wireshark 4.6.10.
+
+| Pemeriksaan | Hasil aktual |
+|---|---|
+| `python -B smoke_test.py` dan `python -B -m unittest discover -s tests` | **PASS**. Baseline 80/80. Regresi 84/84 dengan `HPQC_CAPTURE_INTERFACE=\Device\NPF_Loopback`. API aktual `keygen()`, `encaps(pk_bytes)`, `decaps(sk_bytes, ct_bytes)`. Panjang public key/ciphertext/secret 1.184/1.088/32 byte. Uji interoperabilitas versi asli dua arah, pemisahan terminal, tag salah, fragmentasi, beberapa frame per segmen, retransmisi konsisten, frame parsial, serta korelasi yang keliru lulus. |
+| Capture TCP 5050 dan `monitor.py --read-pcap` pada Windows loopback | **PASS**. Dua sesi, masing-masing lima pesan tercocokkan. Tiga pesan berulang per sesi memiliki nonce dan ciphertext berbeda dalam arah yang sama. Satu pesan tambahan didekripsi setelah monitor berhenti dan tercatat `Pending` untuk PCAP. `capinfos` dan TShark membaca PCAP 38 paket, 7.180 byte, SHA-256 `3e20cb584e6866d1a475d67043503199c6e3b4bb4b5c4de695f4e54f1dda73e6`. [PCAP lokal](captures/monitor-evidence-20261130-port5050/demo.pcap) |
+| SSH baca-saja dari Windows dan `ip -4 route get` | **PASS** untuk topologi. Debian `enp0s3` 10.10.20.4 dan `enp0s8` 10.10.30.20, Python venv 3.13.5. Ubuntu `enp0s3` 10.10.20.5 dan `enp0s8` 10.10.30.10, Python venv 3.14.4. Kedua jalur SSH Windows bersumber 10.10.20.1 melalui `enp0s3`. Debian memiliki tcpdump 4.99.5/libpcap 1.10.5. Paket tshark dan wireshark-common belum terpasang. |
+| SSH langsung Debian → Ubuntu dan relay Windows | SSH langsung melalui `enp0s3` **BLOCKED** dengan `Permission denied (publickey,password)`. Relay byte Windows **PASS** pada fixture baca-saja `echo HPQC-live-relay; sleep 8; …` di Ubuntu ke `head -n 1` di Debian. Debian menerima baris dan keluar setelah 1.534 ms saat sumber masih aktif. |
+| Demo tiga terminal pada `enp0s8` | **NOT RUN**. Menunggu penyalinan source demo yang disetujui. Perintah, jalur relay, capture, dan perbandingan Wireshark tercantum dalam [panduan demo](docs/monitoring_demo.md). |
+
 ## 27 November 2026 — Stage 09B, eksekusi matriks tersisa
 
 **Audit akhir Stage 09 PASS.** Batch `matrix-20261127T005747Z-f44d621b` selesai exit 0 dengan tujuh profil lulus dan 315/315 receipt beban utama. Tujuh probe pascarollback memperoleh receipt dan commit. Seluruh snapshot alamat, rute, dan qdisc kembali cocok, ping 4/4 setiap arah, dan SSH manajemen tervalidasi. Netem dilepas, unit inactive/not-found, dan listener Ubuntu berhenti. Outage memicu satu retry dan reconnect setelah timeout heartbeat. Dari deteksi ke TCP 2.236,487 ms, sesi aman 4.424,204 ms dan receipt 4.579,907 ms. Waktu recovery enam profil lain N/A. Bukti sebelumnya untuk baseline, delay 50/100 ms, ACK, retry terbatas dan deduplikasi dipertahankan. [Audit roadmap](docs/stage09b.md#audit-acceptance-stage-09) · [Bukti penutupan](results/stage09b/matrix-20261127T005747Z-f44d621b/audit-close.txt)

@@ -5,6 +5,11 @@ import time
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
+def sequence_nonce(sequence: int) -> bytes:
+    """Return the 12-byte implicit chat nonce for a directional counter."""
+    return sequence.to_bytes(12, "big")
+
+
 class MessageCipher:
     """Use the directional key and label with the caller's sequence counter."""
 
@@ -13,7 +18,7 @@ class MessageCipher:
         self._direction = direction
 
     def _parameters(self, sequence: int) -> tuple[bytes, bytes]:
-        nonce = sequence.to_bytes(12, "big")
+        nonce = sequence_nonce(sequence)
         aad = b"HPQC-LAB-v1:" + self._direction + sequence.to_bytes(8, "big")
         return nonce, aad
 

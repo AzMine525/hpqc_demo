@@ -7,6 +7,8 @@ import struct
 import time
 from threading import Event
 
+from protocol.tcp_capture import extend_contiguous
+
 
 def segment(packet, ports):
     if len(packet) < 40 or packet[0] >> 4 != 4 or packet[9] != 6:
@@ -36,10 +38,7 @@ def reassemble(parts):
     blocks = sorted(((seq + bool(flags & 2) - origin) % 2**32, block)
                     for seq, flags, block in parts if block)
     for offset, block in blocks:
-        overlap = min(len(data) - offset, len(block))
-        if overlap < 0 or data[offset:offset+overlap] != block[:overlap]:
-            raise ValueError("Gap or conflicting bytes in TCP capture")
-        data.extend(block[overlap:])
+        extend_contiguous(data, offset, block)
     return bytes(data)
 
 

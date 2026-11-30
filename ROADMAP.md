@@ -18,3 +18,7 @@ Tabel ini menetapkan bukti minimum setiap stage. Status pelaksanaan tercatat di 
 | 11 | Eksperimen akhir dan skripsi | Tabel dan grafik dapat dihitung ulang dari raw dataset, konfigurasi, dan versi kode. Analisis menjelaskan perbedaan keamanan, biaya kriptografi, delivery TCP, dan waktu pemulihan, termasuk percobaan gagal dan keterbatasan perbandingan RSA/PQC. |
 
 Stage 03–05 mengubah protokol secara terkoordinasi. Rujukan desain ialah [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final), [SP 800-227](https://csrc.nist.gov/pubs/sp/800/227/final), [SP 800-38D](https://csrc.nist.gov/pubs/sp/800/38/d/final), dan [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869.html).
+
+## Demo monitoring chat interaktif
+
+Penerimaan demo memerlukan dua terminal chat bersih dan satu terminal monitor di Debian. Monitor mengumpulkan event opsional dari kedua endpoint melalui jalur manajemen, menangkap wire TCP 5050 dari `enp0s8`, dan mencocokkan frame berdasarkan isi. Buktikan handshake baru, pengiriman dua arah, kenaikan sequence, perbedaan nonce/ciphertext, penolakan tag salah pada fixture, penanganan capture parsial, PCAP yang dapat dibuka di Wireshark, dan chat yang tetap berfungsi sesudah monitor berhenti. [Prosedur demo](docs/monitoring_demo.md)
